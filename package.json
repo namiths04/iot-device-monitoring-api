@@ -1,0 +1,14 @@
+{
+  "name": "iot-telemetry-api",
+  "version": "1.0.0",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "simulate": "node src/simulator.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "mongoose": "^8.0.0",
+    "ws": "^8.14.2"
+  }
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live IoT Telemetry Dashboard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; }
+    .card { background: #1e293b; padding: 15px; margin: 10px 0; border-radius: 8px; display: flex; justify-content: space-between; }
+    .anomaly { border-left: 5px solid #ef4444; background: #450a0a; }
+  </style>
+</head>
+<body>
+  <h2>Real-Time IoT Device Telemetry Stream</h2>
+  <div id="feed"></div>
+
+  <script>
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(`${protocol}//${window.location.host}`);
+    const feed = document.getElementById('feed');
+
+    ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      if (msg.type === 'TELEMETRY_UPDATE') {
+        const { deviceId, temperature, vibration, isAnomaly, timestamp } = msg.data;
+        const div = document.createElement('div');
+        div.className = `card ${isAnomaly ? 'anomaly' : ''}`;
+        div.innerHTML = `
+          <strong>${deviceId}</strong>
+          <span>Temp: ${temperature}°C | Vibration: ${vibration}g</span>
+          <span>${isAnomaly ? '⚠️ ANOMALY DETECTED' : '✅ Normal'}</span>
+          <small>${new Date(timestamp).toLocaleTimeString()}</small>
+        `;
+        feed.prepend(div);
+        if (feed.children.length > 20) feed.lastChild.remove();
+      }
+    };
+  </script>
+</body>
+</html>
